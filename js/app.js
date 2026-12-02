@@ -34,6 +34,8 @@ const session = {
   endAt: 0,
   chargeFrom: 0,
   chargeTo: 0,
+  paused: false,
+  pausedLeftMs: 0,
   activePractice: null,
 };
 
@@ -177,6 +179,8 @@ function startPractice() {
   session.chargeFrom = session.state ? session.state.battery : 50;
   session.chargeTo = Math.min(100, session.chargeFrom + (CHARGE_GAIN[session.duration] || 10));
   session.activePractice = practice;
+  session.paused = false;
+  syncPauseButton();
   session.cueIndex = 0;
   requestWakeLock();
 
@@ -204,12 +208,55 @@ function startPractice() {
 // 화면이 꺼지거나 탭이 가려져도 시간이 어긋나지 않게, 끝나는 시각 기준으로 남은 시간을 계산해요
 function advanceTimer() {
   const practice = session.activePractice;
-  if (!practice) return;
+  if (!practice || session.paused) return;
   session.secondsLeft = Math.max(0, Math.ceil((session.endAt - Date.now()) / 1000));
   tickTimer(practice);
   if (session.secondsLeft <= 0) {
     clearInterval(session.timer);
     finishPractice(practice);
+  }
+}
+
+function syncPauseButton() {
+  const btn = document.getElementById('pausePracticeBtn');
+  btn.textContent = session.paused ? '이어서 쉬기' : '잠깐 멈추기';
+  document.getElementById('timerRing').classList.toggle('paused', session.paused);
+}
+
+function pausePractice() {
+  if (!session.activePractice || session.paused) return;
+  session.paused = true;
+  session.pausedLeftMs = Math.max(0, session.endAt - Date.now());
+  clearInterval(session.timer);
+  clearInterval(session.breathTimer);
+  document.getElementById('timerRing').classList.remove('breathing');
+  stopAmbientAudio();
+  releaseWakeLock();
+  syncPauseButton();
+}
+
+function resumePractice() {
+  const practice = session.activePractice;
+  if (!practice || !session.paused) return;
+  session.paused = false;
+  session.endAt = Date.now() + session.pausedLeftMs;
+  clearInterval(session.timer);
+  session.timer = setInterval(advanceTimer, 1000);
+  if (practice.id === 'breathing') {
+    document.getElementById('timerRing').classList.add('breathing');
+    startBreathCycle();
+  }
+  const ambientId = getAmbientSelection();
+  if (ambientId) startAmbient(ambientId);
+  requestWakeLock();
+  syncPauseButton();
+}
+
+function togglePause() {
+  if (session.paused) {
+    resumePractice();
+  } else {
+    pausePractice();
   }
 }
 
@@ -301,6 +348,7 @@ function stopPractice() {
   if (session.duration > 1 && !window.confirm('그만할까요? 지금까지 쉰 시간은 기록되지 않아요.')) return;
   clearInterval(session.timer);
   session.activePractice = null;
+  session.paused = false;
   releaseWakeLock();
   stopBreathCycle();
   stopAmbientAudio();
@@ -310,6 +358,7 @@ function stopPractice() {
 
 function finishPractice(practice) {
   session.activePractice = null;
+  session.paused = false;
   releaseWakeLock();
   stopBreathCycle();
   stopAmbientAudio();
@@ -519,13 +568,14 @@ document.addEventListener('DOMContentLoaded', () => {
     renderReviewScreen();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && session.activePractice) {
+    if (document.visibilityState === 'visible' && session.activePractice && !session.paused) {
       advanceTimer();
       requestWakeLock();
     }
   });
   document.getElementById('startPracticeBtn').addEventListener('click', startPractice);
   document.getElementById('stopPracticeBtn').addEventListener('click', stopPractice);
+  document.getElementById('pausePracticeBtn').addEventListener('click', togglePause);
   document.getElementById('restartBtn').addEventListener('click', () => {
     saveNoteIfAny();
     resetToStart();

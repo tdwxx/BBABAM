@@ -24,6 +24,10 @@ function bindKeyboardShortcuts() {
       document.getElementById('batteryBackBtn').click();
     } else if (screen === SCREEN.PRACTICE && e.key === 'Escape') {
       document.getElementById('practiceBackBtn').click();
+    } else if (screen === SCREEN.TIMER && e.key === ' ') {
+      // 버튼에 포커스가 있을 때 Space가 클릭으로 한 번 더 처리되지 않게 막아요
+      e.preventDefault();
+      togglePause();
     } else if (screen === SCREEN.TIMER && e.key === 'Escape') {
       document.getElementById('stopPracticeBtn').click();
     } else if (screen === SCREEN.REVIEW && e.key === 'Escape') {

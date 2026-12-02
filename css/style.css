@@ -675,3 +675,8 @@ button:focus-visible,
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+/* 잠깐 멈춘 동안 */
+.timer-ring.paused {
+  opacity: 0.55;
+}
