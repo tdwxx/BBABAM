@@ -2,7 +2,7 @@
   --bg: #fdf8f3;
   --surface: #ffffff;
   --text: #4a4034;
-  --text-soft: #8a7e6f;
+  --text-soft: #6f6456;
   --accent: #e8a87c;
   --accent-soft: #f6ddc8;
   --battery-good: #8fc9a9;
@@ -229,7 +229,7 @@ h1 {
 .btn-primary {
   margin-top: auto;
   background: var(--accent);
-  color: #fff;
+  color: var(--text);
   border: none;
   border-radius: 999px;
   padding: 16px;
@@ -325,7 +325,7 @@ h1 {
 
 .duration-chip.selected {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -417,7 +417,7 @@ h1 {
 
 .ambient-chip.selected {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -663,12 +663,12 @@ button:focus-visible,
 
 .cal-day.level-2 {
   background: var(--battery-mid);
-  color: #fff;
+  color: var(--text);
 }
 
 .cal-day.level-3 {
   background: var(--battery-good);
-  color: #fff;
+  color: var(--text);
 }
 
 .cal-day.today {
@@ -679,4 +679,52 @@ button:focus-visible,
 /* 잠깐 멈춘 동안 */
 .timer-ring.paused {
   opacity: 0.55;
+}
+
+/* 프로그램이 옮겨 준 포커스(화면 제목)에는 윤곽선을 그리지 않아요 */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.breath-label {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+.breath-label[hidden] {
+  display: none;
+}
+
+/* 마무리 화면: 오늘은 여기까지 */
+.finish-home[hidden] {
+  display: none;
+}
+
+.finish-wrap.closed .note-input,
+.finish-wrap.closed .finish-actions,
+.finish-wrap.closed .finish-log {
+  display: none;
+}
+
+.finish-wrap.closed #finishMessage {
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* 움직임 줄이기 설정을 켠 경우 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .state-card:hover,
+  .practice-card:hover,
+  .duration-chip:hover {
+    transform: none;
+  }
 }

@@ -39,9 +39,21 @@ const session = {
   activePractice: null,
 };
 
+// 화면이 바뀌면 키보드와 스크린 리더 사용자가 길을 잃지 않게 새 화면의 제목으로 포커스를 옮겨요
+const SCREEN_FOCUS_TARGET = {
+  screenTimer: '#timerCue',
+  screenFinish: '#finishMessage',
+};
+
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const screen = document.getElementById(id);
+  screen.classList.add('active');
+  const target = screen.querySelector(SCREEN_FOCUS_TARGET[id] || 'h1');
+  if (target) {
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }
 }
 
 function setBatteryLevel(fillEl, pct) {
@@ -61,7 +73,7 @@ function renderStateCards() {
   STATES.forEach((s) => {
     const btn = document.createElement('button');
     btn.className = 'state-card';
-    btn.innerHTML = `<span class="emoji">${s.emoji}</span><span>${s.label}</span>`;
+    btn.innerHTML = `<span class="emoji" aria-hidden="true">${s.emoji}</span><span>${s.label}</span>`;
     btn.addEventListener('click', () => selectState(s.id));
     grid.appendChild(btn);
   });
@@ -104,7 +116,7 @@ function createPracticeCard(p, suggested) {
   const card = document.createElement('button');
   card.className = 'practice-card' + (suggested ? ' suggested' : '');
   card.dataset.id = p.id;
-  card.innerHTML = `<span class="emoji">${p.emoji}</span><span class="titles"><strong>${p.title}</strong><span>${p.description}</span></span>`;
+  card.innerHTML = `<span class="emoji" aria-hidden="true">${p.emoji}</span><span class="titles"><strong>${p.title}</strong><span>${p.description}</span></span>`;
   card.addEventListener('click', () => {
     session.practiceId = p.id;
     markSelectedPractice();
@@ -138,13 +150,17 @@ function renderPracticeScreen(state) {
 
 function markSelectedPractice() {
   document.querySelectorAll('.practice-card').forEach((c) => {
-    c.classList.toggle('selected', c.dataset.id === session.practiceId);
+    const on = c.dataset.id === session.practiceId;
+    c.classList.toggle('selected', on);
+    c.setAttribute('aria-pressed', String(on));
   });
 }
 
 function markSelectedDuration() {
   document.querySelectorAll('.duration-chip').forEach((c) => {
-    c.classList.toggle('selected', parseInt(c.dataset.min, 10) === session.duration);
+    const on = parseInt(c.dataset.min, 10) === session.duration;
+    c.classList.toggle('selected', on);
+    c.setAttribute('aria-pressed', String(on));
   });
 }
 
@@ -196,6 +212,7 @@ function startPractice() {
     startBreathCycle();
   } else {
     ring.classList.remove('breathing');
+    document.getElementById('breathLabel').hidden = true;
   }
 
   clearInterval(session.timer);
@@ -230,6 +247,7 @@ function pausePractice() {
   clearInterval(session.timer);
   clearInterval(session.breathTimer);
   document.getElementById('timerRing').classList.remove('breathing');
+  if (session.activePractice.id === 'breathing') setBreathLabel('잠깐 멈췄어요');
   stopAmbientAudio();
   releaseWakeLock();
   syncPauseButton();
@@ -293,9 +311,19 @@ function shouldPlayBreathCue() {
   return session.duration <= BREATH_CUE_MAX_MINUTES && !getAmbientSelection();
 }
 
+const BREATH_LABELS = { in: '천천히 들이쉬어요', out: '천천히 내쉬어요' };
+
+// 안내음을 끄거나 움직임을 줄인 사람도 따라 할 수 있게 글자로도 보여줘요
+function setBreathLabel(text) {
+  const label = document.getElementById('breathLabel');
+  label.textContent = text;
+  label.hidden = false;
+}
+
 function startBreathCycle() {
   let phase = 'in';
   const cue = () => {
+    setBreathLabel(BREATH_LABELS[phase]);
     if (!shouldPlayBreathCue()) return;
     playBreathTone(phase);
     vibrate(phase === 'in' ? 120 : [60, 40, 60]);
@@ -310,6 +338,7 @@ function startBreathCycle() {
 
 function stopBreathCycle() {
   clearInterval(session.breathTimer);
+  document.getElementById('breathLabel').hidden = true;
   document.getElementById('timerRing').classList.remove('breathing');
 }
 
@@ -357,6 +386,8 @@ function stopPractice() {
 }
 
 function finishPractice(practice) {
+  document.getElementById('finishWrap').classList.remove('closed');
+  document.getElementById('finishHomeBtn').hidden = true;
   session.activePractice = null;
   session.paused = false;
   releaseWakeLock();
@@ -458,10 +489,11 @@ function renderReviewCalendar(logs) {
     const level = minutes === 0 ? 0 : minutes < 5 ? 1 : minutes < 30 ? 2 : 3;
     const today = idx === days.length - 1 ? ' today' : '';
     const title = minutes ? `${d.getMonth() + 1}/${d.getDate()} 쉬어 간 날` : `${d.getMonth() + 1}/${d.getDate()}`;
-    return `<div class="cal-day level-${level}${today}" title="${title}">${d.getDate()}</div>`;
+    return `<div class="cal-day level-${level}${today}" title="${title}" aria-hidden="true">${d.getDate()}</div>`;
   });
 
-  box.innerHTML = `<p class="review-calendar-title">최근 2주, 쉬어 간 날이 색으로 표시돼요</p><div class="review-calendar-grid">${cells.join('')}</div>`;
+  const restDays = days.filter((d) => minutesByDay[dayKey(d.getTime())]).length;
+  box.innerHTML = `<p class="review-calendar-title">최근 2주, 쉬어 간 날이 색으로 표시돼요</p><div class="review-calendar-grid" role="img" aria-label="최근 2주 중 ${restDays}일 쉬었어요">${cells.join('')}</div>`;
 }
 
 function renderReviewScreen() {
@@ -501,6 +533,7 @@ function renderAmbientRow() {
   const noneChip = document.createElement('button');
   noneChip.className = `ambient-chip${current ? '' : ' selected'}`;
   noneChip.textContent = '🚫 없음';
+  noneChip.setAttribute('aria-pressed', String(!current));
   noneChip.addEventListener('click', () => {
     clearAmbientSelection();
     renderAmbientRow();
@@ -511,6 +544,7 @@ function renderAmbientRow() {
     const chip = document.createElement('button');
     chip.className = `ambient-chip${current === a.id ? ' selected' : ''}`;
     chip.textContent = `${a.emoji} ${a.label}`;
+    chip.setAttribute('aria-pressed', String(current === a.id));
     chip.addEventListener('click', () => {
       if (!a.external && !isSoundEnabled()) {
         setSoundEnabled(true);
@@ -529,6 +563,7 @@ function syncSoundToggle() {
   btn.textContent = on ? '🔊' : '🔇';
   btn.classList.toggle('on', on);
   btn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
+  btn.setAttribute('aria-pressed', String(on));
 }
 
 function renderSoundToggle() {
@@ -580,10 +615,19 @@ document.addEventListener('DOMContentLoaded', () => {
     saveNoteIfAny();
     resetToStart();
   });
+  document.getElementById('repeatBtn').addEventListener('click', () => {
+    saveNoteIfAny();
+    startPractice();
+  });
   document.getElementById('closeBtn').addEventListener('click', () => {
     saveNoteIfAny();
+    document.getElementById('finishWrap').classList.add('closed');
     document.getElementById('finishMessage').textContent = '언제든 다시 와도 좋아요. 잘 쉬었어요.';
+    const home = document.getElementById('finishHomeBtn');
+    home.hidden = false;
+    home.focus();
   });
+  document.getElementById('finishHomeBtn').addEventListener('click', resetToStart);
 
   document.getElementById('reviewToggleBtn').addEventListener('click', () => {
     renderReviewScreen();

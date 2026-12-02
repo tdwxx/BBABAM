@@ -77,9 +77,10 @@
         <div class="battery-shell mini" id="timerBattery" aria-hidden="true">
           <div class="battery-fill" id="timerBatteryFill" style="width:0%"></div>
         </div>
-        <p class="cue-text" id="timerCue"></p>
+        <p class="breath-label" id="breathLabel" hidden></p>
+        <p class="cue-text" id="timerCue" aria-live="polite"></p>
         <div class="ambient-row" id="ambientRow"></div>
-        <p class="ambient-hint" id="ambientHint" hidden></p>
+        <p class="ambient-hint" id="ambientHint" aria-live="polite" hidden></p>
         <div class="yt-slot" id="ytPlayerSlot" hidden></div>
         <button class="btn-secondary" id="pausePracticeBtn">잠깐 멈추기</button>
         <button class="btn-secondary" id="stopPracticeBtn">그만하기</button>
@@ -91,7 +92,7 @@
         <div class="battery-shell finish-battery" id="finishBattery" aria-label="충전된 배터리">
           <div class="battery-fill" id="finishBatteryFill" style="width:0%"></div>
         </div>
-        <p id="finishMessage">조금이라도 충전됐길 바라요.</p>
+        <p id="finishMessage" aria-live="polite">조금이라도 충전됐길 바라요.</p>
         <p class="finish-log" id="finishLog"></p>
         <input
           type="text"
@@ -101,9 +102,11 @@
           maxlength="80"
         />
         <div class="finish-actions">
-          <button class="btn-primary" id="restartBtn">다시 상태 고르기</button>
-          <button class="btn-secondary" id="closeBtn">그냥 쉴래요</button>
+          <button class="btn-primary" id="repeatBtn">한 번 더 쉬기</button>
+          <button class="btn-secondary" id="restartBtn">다른 걸로 쉬기</button>
+          <button class="btn-secondary" id="closeBtn">오늘은 여기까지</button>
         </div>
+        <button class="btn-secondary finish-home" id="finishHomeBtn" hidden>처음으로</button>
       </div>
     </section>
 

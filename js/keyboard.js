@@ -5,6 +5,11 @@ function currentScreenId() {
   return active ? active.id : null;
 }
 
+// 버튼이나 입력칸에 포커스가 있으면 Enter는 그 요소의 기본 동작에 맡겨요
+function isInteractive(el) {
+  return !!el && ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT', 'A'].includes(el.tagName);
+}
+
 function bindKeyboardShortcuts() {
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -19,7 +24,7 @@ function bindKeyboardShortcuts() {
       if (card) card.click();
     } else if (screen === SCREEN.PRACTICE && e.key === 'Enter') {
       const btn = document.getElementById('startPracticeBtn');
-      if (!btn.disabled && document.activeElement === document.body) btn.click();
+      if (!btn.disabled && !isInteractive(document.activeElement)) btn.click();
     } else if (screen === SCREEN.BATTERY && e.key === 'Escape') {
       document.getElementById('batteryBackBtn').click();
     } else if (screen === SCREEN.PRACTICE && e.key === 'Escape') {
@@ -32,6 +37,8 @@ function bindKeyboardShortcuts() {
       document.getElementById('stopPracticeBtn').click();
     } else if (screen === SCREEN.REVIEW && e.key === 'Escape') {
       document.getElementById('reviewBackBtn').click();
+    } else if (screen === SCREEN.FINISH && e.key === 'Enter') {
+      if (!isInteractive(document.activeElement)) document.getElementById('repeatBtn').click();
     } else if (screen === SCREEN.FINISH && e.key === 'Escape') {
       document.getElementById('closeBtn').click();
     }
