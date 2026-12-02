@@ -37,6 +37,8 @@ This file provides guidance to Claude Code when working with code in this reposi
 - 돌아보기 위쪽에 최근 2주 동안 쉬어 간 날을 색으로 표시한다(쉰 시간이 길수록 짙다).
 - 타이머 중에 잠깐 멈추기/이어서 쉬기(Space). 멈추면 시간, 배경 소리, 숨 고르기 안내음이 함께 멈춘다.
 - 홈 화면에 추가할 수 있다(manifest, 아이콘). 서비스 워커는 없어서 오프라인에서는 열리지 않는다.
+- 마무리 화면: "한 번 더 쉬기"(같은 연습과 시간으로 바로 시작), "다른 걸로 쉬기", "오늘은 여기까지"(메모 저장 후 차분한 마무리 문구와 "처음으로"만 남긴다).
+- 접근성: 글자색 대비 4.5:1 이상, 화면 전환 시 제목으로 포커스 이동, 선택 상태에 `aria-pressed`, 움직임 줄이기 설정 대응, 숨 고르기는 소리가 꺼져 있어도 글자("천천히 들이쉬어요/내쉬어요")로 안내한다.
 - localStorage 키: `charging_state`, `charging_log`, `sound_enabled`, `ambient_sound`
 
 ## Commands
