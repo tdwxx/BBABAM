@@ -5,6 +5,7 @@ const SCREEN = {
   PRACTICE: 'screenPractice',
   TIMER: 'screenTimer',
   FINISH: 'screenFinish',
+  GUIDE: 'screenGuide',
 };
 
 const DURATIONS = [1, 3, 5, 30, 60];
@@ -46,6 +47,10 @@ const SCREEN_FOCUS_TARGET = {
 };
 
 function showScreen(id) {
+  // 쉬는 도중에 다른 화면으로 넘어가지 않게, 타이머 화면에서는 돌아보기와 안내 버튼을 숨겨요
+  const onTimer = id === SCREEN.TIMER;
+  document.getElementById('reviewToggleBtn').hidden = onTimer;
+  document.getElementById('guideToggleBtn').hidden = onTimer;
   document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
   const screen = document.getElementById(id);
   screen.classList.add('active');
@@ -636,6 +641,19 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('reviewBackBtn').addEventListener('click', () => {
     showScreen(SCREEN.STATE);
   });
+
+  // 안내 화면: 열기 전의 화면을 기억해 두었다가 돌아가요
+  let guideReturnTo = SCREEN.STATE;
+  const closeGuide = () => showScreen(guideReturnTo);
+  document.getElementById('guideToggleBtn').addEventListener('click', () => {
+    if (currentScreenId() === SCREEN.GUIDE) {
+      closeGuide();
+      return;
+    }
+    guideReturnTo = currentScreenId() || SCREEN.STATE;
+    showScreen(SCREEN.GUIDE);
+  });
+  document.getElementById('guideBackBtn').addEventListener('click', closeGuide);
 
   showScreen(SCREEN.STATE);
   bindKeyboardShortcuts();

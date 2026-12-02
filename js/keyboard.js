@@ -35,6 +35,8 @@ function bindKeyboardShortcuts() {
       togglePause();
     } else if (screen === SCREEN.TIMER && e.key === 'Escape') {
       document.getElementById('stopPracticeBtn').click();
+    } else if (screen === SCREEN.GUIDE && e.key === 'Escape') {
+      document.getElementById('guideBackBtn').click();
     } else if (screen === SCREEN.REVIEW && e.key === 'Escape') {
       document.getElementById('reviewBackBtn').click();
     } else if (screen === SCREEN.FINISH && e.key === 'Enter') {

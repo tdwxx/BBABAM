@@ -30,11 +30,13 @@
   <div id="app">
     <button class="sound-toggle" id="soundToggleBtn" aria-label="소리 켜기">🔈</button>
     <button class="review-toggle" id="reviewToggleBtn" aria-label="돌아보기">📖</button>
+    <button class="guide-toggle" id="guideToggleBtn" aria-label="사용 안내">❓</button>
 
     <section class="screen" id="screenState">
       <h1>지금은 충전중</h1>
       <p class="subtitle">지금 기분이 어떤가요?</p>
       <div class="state-grid" id="stateGrid"></div>
+      <p class="guide-hint">처음이라면 오른쪽 위 ❓에서 사용법을 볼 수 있어요.</p>
     </section>
 
     <section class="screen" id="screenReview">
@@ -44,6 +46,39 @@
       <div class="review-list" id="reviewList"></div>
       <button class="btn-secondary review-clear" id="reviewClearBtn" hidden>기록 모두 지우기</button>
       <button class="btn-secondary" id="reviewBackBtn">처음으로</button>
+    </section>
+
+    <section class="screen" id="screenGuide">
+      <h1>이 앱은 이렇게 써요</h1>
+      <p class="subtitle">지친 날, 잠깐 쉬어가는 연습을 해보는 곳이에요.</p>
+      <div class="guide-body">
+        <div class="message-card">
+          <h2>이렇게 써요</h2>
+          <ol>
+            <li>지금 기분과 가까운 카드를 골라요.</li>
+            <li>배터리를 보고, 어울리는 쉼과 시간을 골라요.</li>
+            <li>쉬는 동안 안내 문구와 소리가 함께해요. 언제든 잠깐 멈추거나 그만둬도 괜찮아요.</li>
+            <li>끝나면 한 줄 메모를 남길 수 있고, 돌아보기(📖)에서 볼 수 있어요.</li>
+          </ol>
+        </div>
+        <div class="message-card">
+          <h2>기록은 이 기기에만 저장돼요</h2>
+          <p>로그인이 없어서, 다른 기기나 다른 브라우저에서는 기록이 보이지 않아요. 브라우저 데이터를 지우면 기록도 사라져요.</p>
+        </div>
+        <div class="message-card">
+          <h2>소리</h2>
+          <p>처음에는 소리가 꺼져 있어요. 오른쪽 위 🔇를 누르면 켜져요. 유튜브 소리(모닥불, 빗소리 등)는 인터넷 연결이 필요해요.</p>
+        </div>
+        <div class="message-card">
+          <h2>컴퓨터에서는</h2>
+          <p>숫자 키로 기분 고르기, Enter로 시작, Space로 멈추기, Esc로 나가기를 쓸 수 있어요.</p>
+        </div>
+        <div class="message-card">
+          <h2>알아두세요</h2>
+          <p>이 앱은 진단이나 치료가 아니에요. 잠깐 쉬는 연습을 도와주는 도구예요.</p>
+        </div>
+      </div>
+      <button class="btn-secondary" id="guideBackBtn">돌아가기</button>
     </section>
 
     <section class="screen" id="screenBattery">
