@@ -7,7 +7,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 "지금은 충전중" — 번아웃 상태인 사람이 짧게 쉬는 연습을 해보는 정적 웹앱. 로그인 없이 기기의 `localStorage`에만 상태/기록을 저장한다. 배포 주소: https://bbabam-ashen.vercel.app/ 빌드 도구 없는 순수 HTML/CSS/JS.
 
 - `assets/`, `manifest.webmanifest` — 링크 미리보기(가로 og-image.jpg, 세로 cover-portrait.jpg)와 홈 화면 추가용 이미지, 앱 정보
-- `index.html` — SPA 진입점, 화면 6개(상태 고르기, 돌아보기, 배터리 보기, 쉼 연습 고르기, 타이머, 마무리)를 섹션으로 담고 JS로 show/hide 전환
+- `index.html` — SPA 진입점, 화면 7개(상태 고르기, 돌아보기, 사용 안내, 배터리 보기, 쉼 연습 고르기, 타이머, 마무리)를 섹션으로 담고 JS로 show/hide 전환
 - `css/style.css` — 전체 스타일
 - `js/storage.js` — localStorage 읽기/쓰기와 키 이름(다른 파일은 localStorage를 직접 쓰지 않는다)
 - `js/states.js` — 상태 느낌 카드 데이터(배터리 매핑 포함)
@@ -39,6 +39,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 - 홈 화면에 추가할 수 있다(manifest, 아이콘). 서비스 워커는 없어서 오프라인에서는 열리지 않는다.
 - 마무리 화면: "한 번 더 쉬기"(같은 연습과 시간으로 바로 시작), "다른 걸로 쉬기", "오늘은 여기까지"(메모 저장 후 차분한 마무리 문구와 "처음으로"만 남긴다).
 - 접근성: 글자색 대비 4.5:1 이상, 화면 전환 시 제목으로 포커스 이동, 선택 상태에 `aria-pressed`, 움직임 줄이기 설정 대응, 숨 고르기는 소리가 꺼져 있어도 글자("천천히 들이쉬어요/내쉬어요")로 안내한다.
+- 오른쪽 위 ❓ 버튼으로 사용 안내 화면을 열고 닫는다(자동으로 뜨지 않는다. 로그인이 없어 기기마다 "처음 방문"을 구분할 수 없기 때문). 쉬는 도중에는 ❓와 📖 버튼이 숨겨진다.
 - localStorage 키: `charging_state`, `charging_log`, `sound_enabled`, `ambient_sound`
 
 ## Commands
