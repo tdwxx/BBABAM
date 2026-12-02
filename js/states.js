@@ -33,7 +33,7 @@ const STATES = [
     label: '괜히 날카로워요',
     battery: 35,
     theme: '#f2ded6',
-    suggested: ['breathing', 'tapping'],
+    suggested: ['long_exhale', 'tapping'],
     defaultMinutes: 3,
     messages: [
       '예민해질 수 있는 날이에요. 잠깐 거리를 두는 것도 좋아요.',
@@ -47,7 +47,7 @@ const STATES = [
     label: '그냥 피곤해요',
     battery: 40,
     theme: '#efe4d6',
-    suggested: ['window', 'stretch'],
+    suggested: ['water', 'stretch'],
     defaultMinutes: 3,
     messages: [
       '애쓰지 않아도 돼요. 잠깐 멈춰가도 괜찮아요.',
@@ -61,7 +61,7 @@ const STATES = [
     label: '기분이 가라앉아요',
     battery: 45,
     theme: '#e8e6e0',
-    suggested: ['tapping', 'blank_time'],
+    suggested: ['settle', 'good_thing'],
     defaultMinutes: 3,
     messages: [
       '그런 날도 있어요. 조금만 쉬었다 가요.',
