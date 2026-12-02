@@ -227,15 +227,25 @@ function releaseWakeLock() {
   }
 }
 
+// 숨 고르기 안내음(들숨/날숨 소리, 진동)은 짧은 쉼에서만 내요. 긴 쉼에서는 계속 울리면 거슬려서 화면의 링만 움직여요
+const BREATH_CUE_MAX_MINUTES = 5;
+
+function shouldPlayBreathCue() {
+  return session.duration <= BREATH_CUE_MAX_MINUTES && !getAmbientSelection();
+}
+
 function startBreathCycle() {
   let phase = 'in';
-  playBreathTone(phase);
-  vibrate(120);
+  const cue = () => {
+    if (!shouldPlayBreathCue()) return;
+    playBreathTone(phase);
+    vibrate(phase === 'in' ? 120 : [60, 40, 60]);
+  };
+  cue();
   clearInterval(session.breathTimer);
   session.breathTimer = setInterval(() => {
     phase = phase === 'in' ? 'out' : 'in';
-    playBreathTone(phase);
-    vibrate(phase === 'in' ? 120 : [60, 40, 60]);
+    cue();
   }, 4000);
 }
 

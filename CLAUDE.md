@@ -31,6 +31,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 - 타이머는 끝나는 시각 기준으로 계산해서 탭을 옮기거나 화면이 꺼져도 시간이 맞고, 타이머 중에는 화면이 꺼지지 않게 요청한다(Wake Lock).
 - 배터리·쉼 연습 화면에 뒤로 버튼(Esc)이 있고, 2분 이상 쉼에서 그만하기는 확인을 거친다. 돌아보기에서 기록을 모두 지울 수 있다.
 - 소리가 꺼진 채 시작하면 안내가 나오고, 합성음 배경 소리를 고르면 소리가 자동으로 켜진다.
+- 숨 고르기의 들숨/날숨 안내음과 진동은 5분 이하 쉼이고 배경 소리를 고르지 않았을 때만 난다. 그 외에는 링 애니메이션만 움직인다.
 - localStorage 키: `charging_state`, `charging_log`, `sound_enabled`, `ambient_sound`
 
 ## Commands
