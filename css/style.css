@@ -431,14 +431,6 @@ h1 {
   text-align: center;
 }
 
-.finish-emoji {
-  font-size: 48px;
-}
-
-.finish-emoji.pulse {
-  animation: finish-pulse 1.2s ease;
-}
-
 @keyframes finish-pulse {
   0% { transform: scale(0.6); opacity: 0; }
   60% { transform: scale(1.15); opacity: 1; }
@@ -604,4 +596,82 @@ button:focus-visible,
 
 .subtitle-tight {
   margin-bottom: 12px;
+}
+
+/* 충전되는 배터리 */
+.battery-shell.mini {
+  width: 84px;
+  height: 42px;
+  border-width: 3px;
+  padding: 3px;
+}
+
+.battery-shell.mini::after {
+  right: -9px;
+  top: 12px;
+  width: 6px;
+  height: 14px;
+}
+
+.battery-shell .battery-fill {
+  transition: width 1s linear, background 1s linear;
+}
+
+.finish-battery {
+  margin-bottom: 10px;
+}
+
+.finish-battery .battery-fill {
+  transition: width 2.4s ease, background 2.4s ease;
+}
+
+.finish-battery.pulse {
+  animation: finish-pulse 1.2s ease;
+}
+
+/* 돌아보기: 최근 2주 */
+.review-calendar {
+  margin-bottom: 20px;
+}
+
+.review-calendar-title {
+  font-size: 13px;
+  color: var(--text-soft);
+  margin: 0 0 10px;
+}
+
+.review-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.cal-day {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text-soft);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-day.level-1 {
+  background: var(--accent-soft);
+}
+
+.cal-day.level-2 {
+  background: var(--battery-mid);
+  color: #fff;
+}
+
+.cal-day.level-3 {
+  background: var(--battery-good);
+  color: #fff;
+}
+
+.cal-day.today {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }

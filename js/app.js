@@ -9,6 +9,9 @@ const SCREEN = {
 
 const DURATIONS = [1, 3, 5, 30, 60];
 
+// 쉬는 시간별로 배터리가 얼마나 차오르는지(%). 화면에는 숫자 없이 그림으로만 보여줘요
+const CHARGE_GAIN = { 1: 4, 3: 8, 5: 12, 30: 25, 60: 35 };
+
 function formatMinutes(min) {
   return min === 60 ? '1시간' : `${min}분`;
 }
@@ -29,12 +32,19 @@ const session = {
   cueIndex: 0,
   lastLogAt: null,
   endAt: 0,
+  chargeFrom: 0,
+  chargeTo: 0,
   activePractice: null,
 };
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+}
+
+function setBatteryLevel(fillEl, pct) {
+  fillEl.style.width = `${pct}%`;
+  fillEl.style.background = batteryColor(pct);
 }
 
 function batteryColor(pct) {
@@ -164,6 +174,8 @@ function startPractice() {
 
   session.secondsLeft = session.duration * 60;
   session.endAt = Date.now() + session.secondsLeft * 1000;
+  session.chargeFrom = session.state ? session.state.battery : 50;
+  session.chargeTo = Math.min(100, session.chargeFrom + (CHARGE_GAIN[session.duration] || 10));
   session.activePractice = practice;
   session.cueIndex = 0;
   requestWakeLock();
@@ -262,6 +274,10 @@ function tickTimer(practice) {
   const elapsed = total - session.secondsLeft;
   const pct = Math.min(100, Math.round((elapsed / total) * 100));
   document.getElementById('timerRing').style.setProperty('--progress', `${pct}%`);
+  setBatteryLevel(
+    document.getElementById('timerBatteryFill'),
+    session.chargeFrom + (session.chargeTo - session.chargeFrom) * (pct / 100)
+  );
 
   const mins = Math.floor(session.secondsLeft / 60);
   const secs = session.secondsLeft % 60;
@@ -303,10 +319,16 @@ function finishPractice(practice) {
   document.getElementById('finishMessage').textContent = pickRandom(FINISH_MESSAGES);
   document.getElementById('finishLog').textContent = `지금까지 총 ${getLogCount()}번 충전했어요`;
   document.getElementById('noteInput').value = '';
-  const emojiEl = document.querySelector('.finish-emoji');
-  emojiEl.classList.remove('pulse');
-  void emojiEl.offsetWidth;
-  emojiEl.classList.add('pulse');
+  const shell = document.getElementById('finishBattery');
+  const fill = document.getElementById('finishBatteryFill');
+  fill.style.transition = 'none';
+  setBatteryLevel(fill, session.chargeFrom);
+  void fill.offsetWidth;
+  fill.style.transition = '';
+  shell.classList.remove('pulse');
+  void shell.offsetWidth;
+  shell.classList.add('pulse');
+  requestAnimationFrame(() => setBatteryLevel(fill, session.chargeTo));
 }
 
 function logCompletion(practice) {
@@ -316,6 +338,7 @@ function logCompletion(practice) {
     battery: session.state ? session.state.battery : null,
     practiceId: practice.id,
     minutes: session.duration,
+    chargedTo: session.chargeTo,
     note: '',
     at: Date.now(),
   };
@@ -357,10 +380,46 @@ function formatLogDate(ts) {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
+function dayKey(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+// 최근 2주 동안 쉬어 간 날을 색으로 보여줘요. 숫자 평가 없이 쉰 시간이 길수록 짙어져요
+function renderReviewCalendar(logs) {
+  const box = document.getElementById('reviewCalendar');
+  box.hidden = logs.length === 0;
+  if (logs.length === 0) return;
+
+  const minutesByDay = {};
+  logs.forEach((entry) => {
+    const key = dayKey(entry.at);
+    minutesByDay[key] = (minutesByDay[key] || 0) + (entry.minutes || 0);
+  });
+
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+
+  const cells = days.map((d, idx) => {
+    const minutes = minutesByDay[dayKey(d.getTime())] || 0;
+    const level = minutes === 0 ? 0 : minutes < 5 ? 1 : minutes < 30 ? 2 : 3;
+    const today = idx === days.length - 1 ? ' today' : '';
+    const title = minutes ? `${d.getMonth() + 1}/${d.getDate()} 쉬어 간 날` : `${d.getMonth() + 1}/${d.getDate()}`;
+    return `<div class="cal-day level-${level}${today}" title="${title}">${d.getDate()}</div>`;
+  });
+
+  box.innerHTML = `<p class="review-calendar-title">최근 2주, 쉬어 간 날이 색으로 표시돼요</p><div class="review-calendar-grid">${cells.join('')}</div>`;
+}
+
 function renderReviewScreen() {
   const list = document.getElementById('reviewList');
   const log = readLog().slice().reverse();
   document.getElementById('reviewClearBtn').hidden = log.length === 0;
+  renderReviewCalendar(log);
 
   if (log.length === 0) {
     list.innerHTML = '<p class="review-empty">아직 기록이 없어요. 쉬고 나면 여기 조금씩 쌓일 거예요.</p>';

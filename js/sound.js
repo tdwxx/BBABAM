@@ -151,6 +151,9 @@ const AMBIENT_SOUNDS = [
 const YOUTUBE_SOUNDS = [
   { id: 'yt_fire', emoji: '🔥', label: '모닥불', videoId: 'N_g3AiXF-q8' },
   { id: 'yt_rain', emoji: '🌧️', label: '빗소리', videoId: 'gZqkSSqBa-8' },
+  { id: 'yt_wave', emoji: '🌊', label: '파도소리', videoId: 'n4Mdh3TEq_k' },
+  { id: 'yt_forest', emoji: '🌲', label: '숲소리', videoId: 'GqjJu0Aupmk' },
+  { id: 'yt_cafe', emoji: '☕', label: '카페소리', videoId: 'vD6UE-xhFvY' },
 ];
 
 let ytApiPromise = null;

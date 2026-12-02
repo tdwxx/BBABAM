@@ -26,6 +26,7 @@
     <section class="screen" id="screenReview">
       <h1>돌아보기</h1>
       <p class="subtitle">지금까지 남긴 기록이에요</p>
+      <div class="review-calendar" id="reviewCalendar" hidden></div>
       <div class="review-list" id="reviewList"></div>
       <button class="btn-secondary review-clear" id="reviewClearBtn" hidden>기록 모두 지우기</button>
       <button class="btn-secondary" id="reviewBackBtn">처음으로</button>
@@ -59,6 +60,9 @@
         <div class="timer-ring" id="timerRing">
           <div class="timer-ring-inner" id="timerCount">0:00</div>
         </div>
+        <div class="battery-shell mini" id="timerBattery" aria-hidden="true">
+          <div class="battery-fill" id="timerBatteryFill" style="width:0%"></div>
+        </div>
         <p class="cue-text" id="timerCue"></p>
         <div class="ambient-row" id="ambientRow"></div>
         <p class="ambient-hint" id="ambientHint" hidden></p>
@@ -69,7 +73,9 @@
 
     <section class="screen" id="screenFinish">
       <div class="finish-wrap" id="finishWrap">
-        <div class="finish-emoji">🔋</div>
+        <div class="battery-shell finish-battery" id="finishBattery" aria-label="충전된 배터리">
+          <div class="battery-fill" id="finishBatteryFill" style="width:0%"></div>
+        </div>
         <p id="finishMessage">조금이라도 충전됐길 바라요.</p>
         <p class="finish-log" id="finishLog"></p>
         <input
