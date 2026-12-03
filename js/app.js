@@ -45,7 +45,6 @@ const session = {
 const SCREEN_FOCUS_TARGET = {
   screenTimer: '#timerCue',
   screenFinish: '#finishMessage',
-  screenCover: '#coverBtn',
 };
 
 function showScreen(id) {

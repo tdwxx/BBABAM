@@ -803,11 +803,17 @@ button:focus-visible,
   font: inherit;
 }
 
+.cover-btn picture {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 960px);
+}
+
 .cover-img {
   display: block;
   width: auto;
   height: auto;
-  max-width: min(100%, 960px);
+  max-width: 100%;
   max-height: calc(100vh - 120px);
   max-height: calc(100svh - 120px);
   border-radius: 18px;
