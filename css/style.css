@@ -777,3 +777,62 @@ button:focus-visible,
 .guide-body li + li {
   margin-top: 6px;
 }
+
+/* 표지 카드: 앱을 열면 가장 먼저 보이고, 누르면 들어가요 */
+#screenCover {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #0e2038;
+  animation: none;
+}
+
+.cover-btn {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #eef1f7;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+  font: inherit;
+}
+
+.cover-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 960px);
+  max-height: calc(100vh - 120px);
+  max-height: calc(100svh - 120px);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  animation: cover-in 0.9s ease both;
+}
+
+.cover-hint {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #cfd6e6;
+  animation: cover-in 0.9s ease 0.4s both, cover-blink 2.8s ease-in-out 1.6s infinite;
+}
+
+@keyframes cover-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cover-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.cover-btn:focus-visible .cover-img {
+  outline: 3px solid var(--glow-cover, #f2b45a);
+  outline-offset: 4px;
+}

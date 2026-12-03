@@ -32,6 +32,16 @@
     <button class="review-toggle" id="reviewToggleBtn" aria-label="돌아보기">📖</button>
     <button class="guide-toggle" id="guideToggleBtn" aria-label="사용 안내">❓</button>
 
+    <section class="screen" id="screenCover">
+      <button class="cover-btn" id="coverBtn" aria-label="지금은 충전중, 눌러서 시작하기">
+        <picture>
+          <source media="(max-width: 600px)" srcset="assets/cover-portrait.jpg" width="720" height="964">
+          <img class="cover-img" src="assets/og-image.jpg" width="1200" height="630" alt="밤하늘 아래 모닥불 옆에서 쉬는 사람과 충전되는 배터리 그림, 지금은 충전중">
+        </picture>
+        <span class="cover-hint">화면을 눌러 시작하기</span>
+      </button>
+    </section>
+
     <section class="screen" id="screenState">
       <h1>지금은 충전중</h1>
       <p class="subtitle">지금 기분이 어떤가요?</p>

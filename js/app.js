@@ -6,6 +6,7 @@ const SCREEN = {
   TIMER: 'screenTimer',
   FINISH: 'screenFinish',
   GUIDE: 'screenGuide',
+  COVER: 'screenCover',
 };
 
 const DURATIONS = [1, 3, 5, 30, 60];
@@ -44,19 +45,24 @@ const session = {
 const SCREEN_FOCUS_TARGET = {
   screenTimer: '#timerCue',
   screenFinish: '#finishMessage',
+  screenCover: '#coverBtn',
 };
 
 function showScreen(id) {
-  // 쉬는 도중에 다른 화면으로 넘어가지 않게, 타이머 화면에서는 돌아보기와 안내 버튼을 숨겨요
+  // 쉬는 도중에 다른 화면으로 넘어가지 않게, 타이머 화면에서는 돌아보기와 안내 버튼을 숨겨요.
+  // 표지 화면에서는 위쪽 버튼을 모두 숨겨서 그림만 보이게 해요
   const onTimer = id === SCREEN.TIMER;
-  document.getElementById('reviewToggleBtn').hidden = onTimer;
-  document.getElementById('guideToggleBtn').hidden = onTimer;
+  const onCover = id === SCREEN.COVER;
+  document.getElementById('reviewToggleBtn').hidden = onTimer || onCover;
+  document.getElementById('guideToggleBtn').hidden = onTimer || onCover;
+  document.getElementById('soundToggleBtn').hidden = onCover;
   document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
   const screen = document.getElementById(id);
   screen.classList.add('active');
   const target = screen.querySelector(SCREEN_FOCUS_TARGET[id] || 'h1');
   if (target) {
-    target.setAttribute('tabindex', '-1');
+    // 버튼이나 입력칸은 원래 포커스를 받을 수 있어서 tabindex를 바꾸지 않아요
+    if (!target.matches('button, a, input, textarea')) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
   }
 }
@@ -655,6 +661,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('guideBackBtn').addEventListener('click', closeGuide);
 
-  showScreen(SCREEN.STATE);
+  // 앱을 열면 표지 카드를 먼저 보여주고, 누르면 들어가요
+  document.getElementById('coverBtn').addEventListener('click', () => showScreen(SCREEN.STATE));
+  showScreen(SCREEN.COVER);
   bindKeyboardShortcuts();
 });
